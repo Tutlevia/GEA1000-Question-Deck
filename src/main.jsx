@@ -3,118 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { blankNumbers, blankPattern } from './fillBlanks.js';
 import { splitOptions } from './options.js';
 import { Explanation } from './Explanation.jsx';
+import { ContentBlocks } from './ContentBlocks.jsx';
+import { questionBlocks } from './questionContent.js';
 import { parseCsv, isTrueFalseQuestion, trueFalseStatements, trueFalseAnswers, answerLabels, expectedFillAnswers, normalizeFillValue } from './questions.js';
 import './styles.css';
 
-const QUESTION_TABLES = {
-  'chapter-1-03': {
-    marker: 'Young Old Row total Female 700 700 1400 Male 400 200 600 Column total 1100 900 2000',
-    headers: ['Gender', 'Young', 'Old', 'Row total'],
-    rows: [['Female', '700', '700', '1400'], ['Male', '400', '200', '600'], ['Column total', '1100', '900', '2000']],
-  },
-  'chapter-2-17': {
-    marker: 'Has migraine Does not have Total migraine Heavy screen users 60 80 140 Non-heavy users 40 120 160 Total 100 200 300',
-    headers: ['Screen use', 'Has migraine', 'Does not have migraine', 'Total'],
-    rows: [
-      ['Heavy screen users', '60', '80', '140'],
-      ['Non-heavy users', '40', '120', '160'],
-      ['Total', '100', '200', '300'],
-    ],
-  },
-  'chapter-2-01': {
-    marker: 'Income level Low Middle High Total Male 23 30 29 82 Gender Female 26 28 20 74 Total 49 58 49 156',
-    headers: ['Gender', 'Low', 'Middle', 'High', 'Total'],
-    rows: [['Male', '23', '30', '29', '82'], ['Female', '26', '28', '20', '74'], ['Total', '49', '58', '49', '156']],
-  },
-  'chapter-2-02': {
-    marker: 'Income Group Low Middle High HBP NBP HBP NBP HBP NBP Workaholic 25 75 23 87 26 134 Non-workaholic 25 80 18 72 9 51',
-    headers: ['Workaholic status', 'Low · HBP', 'Low · NBP', 'Middle · HBP', 'Middle · NBP', 'High · HBP', 'High · NBP'],
-    rows: [['Workaholic', '25', '75', '23', '87', '26', '134'], ['Non-workaholic', '25', '80', '18', '72', '9', '51']],
-  },
-  'chapter-2-03': {
-    marker: 'Male Female In a sports club 20 20 Not in a sports club 30 80',
-    headers: ['Sports club status', 'Male', 'Female'],
-    rows: [['In a sports club', '20', '20'], ['Not in a sports club', '30', '80']],
-  },
-  'chapter-2-05': {
-    marker: 'Heart Disease No Heart Disease Row Total Smoker 60 30 90 Not Smoker 90 90 180 Column Total 150 120 270',
-    headers: ['Smoking status', 'Heart disease', 'No heart disease', 'Row total'],
-    rows: [['Smoker', '60', '30', '90'], ['Not smoker', '90', '90', '180'], ['Column total', '150', '120', '270']],
-  },
-  'chapter-2-06': {
-    marker: 'Low Middle High Row Total Male 10 30 15 55 Female 15 20 10 45 Column Total 25 50 25 100',
-    headers: ['Gender', 'Low', 'Middle', 'High', 'Row total'],
-    rows: [['Male', '10', '30', '15', '55'], ['Female', '15', '20', '10', '45'], ['Column total', '25', '50', '25', '100']],
-  },
-  'chapter-2-07': {
-    marker: 'Males Females Read books Wear Do not wear Wear Do not wear Total weekly spectacles spectacles spectacles spectacles Yes 72 65 No 20 34 Total 239 480',
-    headers: ['Read books weekly', 'Male · Wear', 'Male · Do not wear', 'Female · Wear', 'Female · Do not wear', 'Total'],
-    rows: [['Yes', '72', '65', '—', '—', '—'], ['No', '—', '—', '20', '34', '—'], ['Total', '—', '—', '—', '—', '480']],
-  },
-  'chapter-2-09': {
-    marker: 'Male Female Row Total A 30 90 B 140',
-    headers: ['Department', 'Male', 'Female', 'Row total'],
-    rows: [['A', '30', '—', '90'], ['B', '—', '140', '—']],
-  },
-  'chapter-2-14': {
-    marker: 'Developed lung Does not develop lung Total Cancer cancer Smokers 120 880 1000 Non-Smokers 40 960 1000',
-    headers: ['Smoking status', 'Developed lung cancer', 'Does not develop lung cancer', 'Total'],
-    rows: [['Smokers', '120', '880', '1000'], ['Non-smokers', '40', '960', '1000']],
-  },
-  'chapter-2-15': [
-    {
-      marker: 'Small Kidney Stones Success Failure Total Treatment A 81 9 90 Treatment B 19 1 20',
-      headers: ['Small kidney stones · Treatment', 'Success', 'Failure', 'Total'],
-      rows: [['Treatment A', '81', '9', '90'], ['Treatment B', '19', '1', '20']],
-    },
-    {
-      marker: 'Large Kidney Stones Success Failure Total Treatment A 1 9 10 Treatment B x 80 − x 80',
-      headers: ['Large kidney stones · Treatment', 'Success', 'Failure', 'Total'],
-      rows: [['Treatment A', '1', '9', '10'], ['Treatment B', 'x', '80 − x', '80']],
-    },
-  ],
-  'chapter-2-19': {
-    marker: 'Age Group Odds Ratio 50-54 1.69 55-59 1.76 60-64 1.9',
-    headers: ['Age group', 'Odds ratio'],
-    rows: [['50–54', '1.69'], ['55–59', '1.76'], ['60–64', '1.90']],
-  },
-  'chapter-2-20': [
-    {
-      marker: 'Mild flu cases Recovered Did not recover Treatment 40 10 Control 80 30',
-      headers: ['Mild flu cases · Group', 'Recovered', 'Did not recover'],
-      rows: [['Treatment', '40', '10'], ['Control', '80', '30']],
-    },
-    {
-      marker: 'Severe flu cases Recovered Did not recover Treatment 5 45 Control 2 20',
-      headers: ['Severe flu cases · Group', 'Recovered', 'Did not recover'],
-      rows: [['Treatment', '5', '45'], ['Control', '2', '20']],
-    },
-  ],
-  'chapter-3-02': {
-    marker: '(cid:136) Mean: 37.4 (cid:136) Median: 35 (cid:136) Standard deviation: 17.22 (cid:136) Quartile 1: 23 (cid:136) Quartile 3: 43 (cid:136) Highest mark: 48 (cid:136) Lowest mark: 16 (cid:136) Range: 48 − 16 = 32',
-    headers: ['Summary statistic', 'Value'],
-    rows: [['Mean', '37.4'], ['Median', '35'], ['Standard deviation', '17.22'], ['Quartile 1', '23'], ['Quartile 3', '43'], ['Highest mark', '48'], ['Lowest mark', '16'], ['Range', '32']],
-  },
-  'chapter-3-08': {
-    marker: 'Min Q Median Q Max 1 3 12.0 15.0 16.5 18.0 24.0',
-    headers: ['Minimum', 'Q1', 'Median', 'Q3', 'Maximum'],
-    rows: [['12.0', '15.0', '16.5', '18.0', '24.0']],
-  },
-  'quiz-5-06': {
-    marker: 'Does not have diabetes Has diabetes Ate chilli every day 7950 50 Did not eat chilli every day 1950 50',
-    headers: ['Chilli consumption', 'Does not have diabetes', 'Has diabetes'],
-    rows: [['Ate chilli every day', '7950', '50'], ['Did not eat chilli every day', '1950', '50']],
-  },
-};
-
-function paragraphize(text) {
-  return text
-    .replace(/\s+/g, ' ')
-    .trim()
-    .split(/(?<=[.!?])\s+(?=[A-Z])/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-}
 
 function renderInlineBlanks(text, values, onChange, checked, expected) {
   const tokenPattern = blankPattern();
@@ -149,38 +42,6 @@ function cleanQuestionPreview(text) {
     .trim();
 }
 
-function QuestionTable({ table }) {
-  return (
-    <div className="question-table-wrap">
-      <table className="question-table">
-        <thead><tr>{table.headers.map((header) => <th key={header}>{header}</th>)}</tr></thead>
-        <tbody>{table.rows.map((row) => <tr key={row.join('-')}>{row.map((cell, index) => <td key={`${cell}-${index}`}>{cell}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-  );
-}
-
-function renderQuestion(question, renderText = (text) => text) {
-  const configuredTables = QUESTION_TABLES[question.id];
-  if (!configuredTables) return paragraphize(question.question).map((paragraph, index) => <p key={`${paragraph}-${index}`}>{renderText(paragraph)}</p>);
-
-  const tables = Array.isArray(configuredTables) ? configuredTables : [configuredTables];
-  const blocks = [];
-  let remaining = question.question;
-  tables.forEach((table, tableIndex) => {
-    const tableStart = remaining.indexOf(table.marker);
-    if (tableStart < 0) return;
-    paragraphize(remaining.slice(0, tableStart)).forEach((paragraph, index) => {
-      blocks.push(<p key={`before-${tableIndex}-${index}`}>{renderText(paragraph)}</p>);
-    });
-    blocks.push(<QuestionTable key={`table-${tableIndex}`} table={table} />);
-    remaining = remaining.slice(tableStart + table.marker.length);
-  });
-  paragraphize(remaining).forEach((paragraph, index) => {
-    blocks.push(<p key={`after-${index}`}>{renderText(paragraph)}</p>);
-  });
-  return blocks.length ? blocks : paragraphize(question.question).map((paragraph, index) => <p key={`${paragraph}-${index}`}>{renderText(paragraph)}</p>);
-}
 
 function pickQuestion(list, currentId = '') {
   if (!list.length) return null;
@@ -378,10 +239,7 @@ function App() {
             </div>
 
             <div className="question-body">
-              <div className="question-copy">{renderQuestion(current, renderText)}</div>
-              {current.has_diagram === 'yes' && (
-                <div className="diagram-note">This question references a source diagram. The extracted question text is shown here.</div>
-              )}
+              <div className="question-copy"><ContentBlocks blocks={questionBlocks(current)} renderText={renderText} /></div>
               {trueFalseMode && (
                 <div className="true-false-list" aria-label="True or false statements">
                   {trueFalseItems.map((statement, index) => {
