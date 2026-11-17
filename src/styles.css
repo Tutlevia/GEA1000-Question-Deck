@@ -90,6 +90,14 @@ h1 em { color: #698a71; font-family: 'Playfair Display', Georgia, serif; font-we
 .answer-label { margin: 0 !important; color: #76907f !important; font-family: 'DM Mono', monospace; font-size: 11px !important; letter-spacing: .1em; text-transform: uppercase; }
 .answer-callout strong { color: #174d3e; font-size: 26px; line-height: 1.2; }
 .solution-panel p { max-width: 900px; margin: 18px 0 0; color: #536b60; font-size: 15px; line-height: 1.75; }
+.explanation { margin-top: 22px; min-width: 0; overflow-wrap: anywhere; }
+.explanation p { margin: 0 0 16px; }
+.explanation p:last-child { margin-bottom: 0; }
+.explanation-equation { margin: 14px 0; padding: 14px 18px; border-left: 3px solid #83aa8c; border-radius: 0 8px 8px 0; background: #fff; color: #254c40; font-family: 'Cambria Math', Cambria, Georgia, serif; font-size: 18px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.explanation-table-wrap { margin: 18px 0; max-width: 100%; }
+.explanation-table-wrap .question-table { font-size: 14px; }
+.answer-callout { flex-wrap: wrap; }
+.answer-callout strong { overflow-wrap: anywhere; }
 .card-footer { display: flex; justify-content: space-between; align-items: center; padding: 15px 26px; border-top: 1px solid #e5ebe6; color: #8a9b94; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
 .card-footer-actions { display: flex; gap: 9px; align-items: center; }
 .text-button { min-height: 44px; padding: 11px 16px; border: 1px solid #9ebdab; border-radius: 9px; background: #edf6ee; color: #2e6a50; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; transition: background .18s, border-color .18s, transform .18s; }
