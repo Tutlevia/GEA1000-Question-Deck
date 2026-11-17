@@ -1,119 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { blankNumbers, blankPattern } from './fillBlanks.js';
+import { splitOptions } from './options.js';
+import { parseCsv, isTrueFalseQuestion, trueFalseStatements, trueFalseAnswers, answerLabels, expectedFillAnswers, normalizeFillValue } from './questions.js';
 import './styles.css';
-
-function parseCsvLine(line) {
-  const cells = [];
-  let cell = '';
-  let quoted = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const char = line[i];
-    if (char === '"' && line[i + 1] === '"' && quoted) {
-      cell += '"';
-      i += 1;
-    } else if (char === '"') {
-      quoted = !quoted;
-    } else if (char === ',' && !quoted) {
-      cells.push(cell);
-      cell = '';
-    } else {
-      cell += char;
-    }
-  }
-  cells.push(cell);
-  return cells;
-}
-
-function repairSplitQuestion(record) {
-  const options = (record.options || '').trim();
-  if (!/^A\.\s/.test(options)) return record;
-
-  const firstOption = options.search(/\(A\)\s+/);
-  if (firstOption <= 0) return record;
-
-  const questionContinuation = options.slice(0, firstOption).trim();
-  return {
-    ...record,
-    question: `${record.question.trim()} ${questionContinuation}`.trim(),
-    options: options.slice(firstOption).trim(),
-  };
-}
-
-function parseCsv(csv) {
-  const lines = csv.split(/\r?\n/).filter(Boolean);
-  const headers = parseCsvLine(lines[0]);
-  return lines.slice(1).map((line) => {
-    const values = parseCsvLine(line);
-    return repairSplitQuestion(Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
-  });
-}
-
-function splitOptions(options) {
-  if (!options) return [];
-  const matches = [...options.matchAll(/(?<![A-Za-z0-9])((?:\([A-G]\))|(?:[A-G]\.))\s+/g)];
-  return matches.map((match, index) => {
-    const start = match.index;
-    const end = index + 1 < matches.length ? matches[index + 1].index : options.length;
-    return { label: match[1].replace('.', '').replace(/[()]/g, ''), text: options.slice(start + match[1].length, end).trim() };
-  });
-}
-
-function isTrueFalseQuestion(question) {
-  return Boolean(question && !blankNumbers(question.question).length && (
-    /TRUE\s*(?:or|\/)\s*FALSE/i.test(question.question)
-    || /identify whether each statement/i.test(question.question)
-    || /determine whether each statement/i.test(question.question)
-  ));
-}
-
-function trueFalseStatements(question) {
-  const optionStatements = splitOptions(question.options).map((option) => ({
-    ...option,
-    text: option.text.replace(/\s*\[(?:TRUE\s*\/\s*FALSE|TRUE\s*[-/]\s*FALSE)\]\s*$/i, '').trim(),
-  }));
-  if (optionStatements.length) return optionStatements;
-
-  const labeledStatements = [...question.question.matchAll(/\(([IVX]+)\)\s*(.*?)(?=\s+\([IVX]+\)|$)/g)]
-    .map((match) => ({ label: match[1], text: match[2].trim() }));
-  if (labeledStatements.length) return labeledStatements;
-
-  const singleStatement = question.question.match(/TRUE\s*(?:or|\/)\s*FALSE:\s*(.*)$/i);
-  return singleStatement ? [{ label: '', text: singleStatement[1].trim() }] : [];
-}
-
-function trueFalseAnswers(question, count) {
-  const values = Array(count).fill('');
-  const setValue = (label, value) => {
-    const index = question.options
-      ? trueFalseStatements(question).findIndex((statement) => statement.label.toUpperCase() === label.toUpperCase())
-      : ['I', 'II', 'III', 'IV'].indexOf(label.toUpperCase());
-    if (index >= 0 && index < values.length) values[index] = value.toUpperCase();
-  };
-
-  for (const match of question.answer.matchAll(/\(?([A-Z]|I{1,3}|IV)\)?\s*[:.)-]\s*(TRUE|FALSE)/gi)) {
-    setValue(match[1], match[2]);
-  }
-    for (const match of question.answer.matchAll(/((?:\(?[A-D]\)?\s*(?:,\s*|\band\s+)){1,3}\(?[A-D]\)?)\s+(?:are|is)\s+(TRUE|FALSE)/gi)) {
-      [...match[1].matchAll(/\(?([A-D])\)?(?=\s*(?:,|\band\b|$))/gi)]
-        .forEach((labelMatch) => setValue(labelMatch[1], match[2]));
-  }
-    for (const match of question.answer.matchAll(/\(?([A-D])\)?\s+(?:are|is)\s+(TRUE|FALSE)/gi)) {
-      setValue(match[1], match[2]);
-    }
-  for (const match of question.explanation.matchAll(/Statement\s+(\d+)\s*:\s*(TRUE|FALSE)/gi)) {
-    const index = Number(match[1]) - 1;
-    if (index >= 0 && index < values.length) values[index] = match[2].toUpperCase();
-  }
-  if (values.length === 1 && !values[0] && /^(TRUE|FALSE)$/i.test(question.answer.trim())) values[0] = question.answer.trim().toUpperCase();
-  return values;
-}
-
-function answerLabels(answer) {
-  const parenthesized = [...answer.matchAll(/\(([A-G])\)/gi)].map((match) => match[1].toUpperCase());
-  if (parenthesized.length) return [...new Set(parenthesized)];
-  const plain = answer.trim().match(/^([A-G])(?:\.|$)/i);
-  return plain ? [plain[1].toUpperCase()] : [];
-}
 
 const QUESTION_TABLES = {
   'chapter-1-03': {
@@ -225,26 +115,8 @@ function paragraphize(text) {
     .filter(Boolean);
 }
 
-function blankNumbers(question) {
-  return [...new Set(
-    [...question.matchAll(/_*(?:BLANK)\s*(?:pressure\s+)?(\d+)_*/gi)].map((match) => Number(match[1])),
-  )].sort((a, b) => a - b);
-}
-
-function expectedFillAnswers(answer, count) {
-  const labeled = [...answer.matchAll(/(?:BLANK|Blank)\s*(\d+)\s*[:=]\s*([^;]+)/gi)]
-    .sort((a, b) => Number(a[1]) - Number(b[1]))
-    .map((match) => match[2].trim());
-  if (labeled.length) return labeled;
-  return answer.split(';').map((value) => value.trim()).slice(0, count);
-}
-
-function normalizeFillValue(value) {
-  return value.toLowerCase().replace(/[%,\s]/g, '').replace(/−/g, '-').replace(/[.]$/, '');
-}
-
 function renderInlineBlanks(text, values, onChange, checked, expected) {
-  const tokenPattern = /(?:_+\s*)?\(?BLANK\s*(?:pressure\s+)?(\d+)_*\)?/gi;
+  const tokenPattern = blankPattern();
   const parts = [];
   let cursor = 0;
   for (const match of text.matchAll(tokenPattern)) {
@@ -271,7 +143,7 @@ function renderInlineBlanks(text, values, onChange, checked, expected) {
 
 function cleanQuestionPreview(text) {
   return text
-    .replace(/(?:_+\s*)?\(?BLANK\s*(?:pressure\s+)?(\d+)_*\)?/gi, 'Blank $1')
+    .replace(blankPattern(), 'Blank $1')
     .replace(/\s+/g, ' ')
     .trim();
 }
