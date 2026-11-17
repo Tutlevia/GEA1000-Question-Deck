@@ -1,6 +1,7 @@
 import { blankNumbers, prepareQuestionBlanks } from './fillBlanks.js';
 import { splitOptions } from './options.js';
 import { answerRepairs } from './explanations.js';
+import { repairQuestionContent } from './questionContent.js';
 
 export function parseCsvLine(line) {
   const cells = [];
@@ -45,7 +46,7 @@ export function parseCsv(csv) {
     const values = parseCsvLine(line);
     const record = Object.fromEntries(headers.map((header, index) => [header, values[index] ?? '']));
     if (answerRepairs[record.id]) record.answer = answerRepairs[record.id];
-    return prepareQuestionBlanks(repairSplitQuestion(record));
+    return prepareQuestionBlanks(repairQuestionContent(repairSplitQuestion(record)));
   });
 }
 
