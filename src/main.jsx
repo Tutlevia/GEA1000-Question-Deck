@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { blankNumbers, blankPattern } from './fillBlanks.js';
 import { splitOptions } from './options.js';
+import { Explanation } from './Explanation.jsx';
 import { parseCsv, isTrueFalseQuestion, trueFalseStatements, trueFalseAnswers, answerLabels, expectedFillAnswers, normalizeFillValue } from './questions.js';
 import './styles.css';
 
@@ -146,10 +147,6 @@ function cleanQuestionPreview(text) {
     .replace(blankPattern(), 'Blank $1')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function cleanExplanation(text) {
-  return text.replace(/^\s*[.!?]\s+/, '').trim();
 }
 
 function QuestionTable({ table }) {
@@ -461,7 +458,7 @@ function App() {
                   <span className="answer-label">Correct answer</span>
                   <strong>{current.answer}</strong>
                 </div>
-                <p>{cleanExplanation(current.explanation || 'No additional explanation was included in the source file.')}</p>
+                <Explanation question={current} />
               </div>
             )}
 
