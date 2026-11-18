@@ -2,6 +2,7 @@ import { blankNumbers, prepareQuestionBlanks } from './fillBlanks.js';
 import { splitOptions } from './options.js';
 import { answerRepairs } from './explanations.js';
 import { repairQuestionContent } from './questionContent.js';
+import { quiz6Questions } from './quiz6.js';
 
 export function parseCsvLine(line) {
   const cells = [];
@@ -42,12 +43,13 @@ export function repairSplitQuestion(record) {
 export function parseCsv(csv) {
   const lines = csv.split(/\r?\n/).filter(Boolean);
   const headers = parseCsvLine(lines[0]);
-  return lines.slice(1).map((line) => {
+  const existing = lines.slice(1).map((line) => {
     const values = parseCsvLine(line);
     const record = Object.fromEntries(headers.map((header, index) => [header, values[index] ?? '']));
     if (answerRepairs[record.id]) record.answer = answerRepairs[record.id];
     return prepareQuestionBlanks(repairQuestionContent(repairSplitQuestion(record)));
   });
+  return [...existing, ...quiz6Questions];
 }
 
 export function isTrueFalseQuestion(question) {

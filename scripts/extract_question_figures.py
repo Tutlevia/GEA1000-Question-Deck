@@ -19,6 +19,8 @@ FIGURES = [
     ('quiz-5-05-table', 'Quiz 5 solutions.pdf', 6, 0),
     ('quiz-5-05-chart', 'Quiz 5 solutions.pdf', 6, 1),
     ('quiz-5-08', 'Quiz 5 solutions.pdf', 8, 0),
+    ('quiz-6-04-gdp', 'Quiz 6 solutions.pdf', 3, 0),
+    ('quiz-6-04-log-gdp', 'Quiz 6 solutions.pdf', 3, 1),
 ]
 
 

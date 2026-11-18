@@ -18,15 +18,16 @@ const openEnded = {
   'chapter-2-14': 2, 'chapter-2-16': 2, 'chapter-2-19': 1,
   'chapter-3-15': 1, 'chapter-4-10': 1, 'chapter-4-14': 1,
   'quiz-5-03': 2, 'quiz-5-06': 2, 'quiz-5-07': 4, 'quiz-5-08': 4,
+  'quiz-6-06': 3,
 };
 const trueFalse = {
   'chapter-2-15': 1, 'chapter-3-05': 3, 'chapter-3-19': 4,
   'chapter-3-20': 3, 'chapter-4-15': 3,
 };
 
-test('the audit covers all 88 unique questions', () => {
-  assert.equal(deck.length, 88);
-  assert.equal(new Set(deck.map((question) => question.id)).size, 88);
+test('the audit covers all 96 unique questions', () => {
+  assert.equal(deck.length, 96);
+  assert.equal(new Set(deck.map((question) => question.id)).size, 96);
 });
 
 for (const question of deck) {

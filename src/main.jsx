@@ -213,9 +213,9 @@ function App() {
       <main className="content">
         <section className="intro-row">
           <div>
-            <p className="eyebrow">QUESTION DECK · 88 QUESTIONS</p>
+            <p className="eyebrow">QUESTION DECK · {loading ? 'LOADING…' : `${questions.length} QUESTIONS`}</p>
             <h1>GEA1000</h1>
-            <p className="lede">A randomized set of statistics questions from Chapters 1–4 and Quiz 5. Choose a topic, make your call, and reveal the worked explanation when you are ready.</p>
+            <p className="lede">A randomized set of statistics questions from Chapters 1–4 and Quizzes 5–6. Choose a topic, make your call, and reveal the worked explanation when you are ready.</p>
           </div>
           <div className="topic-control">
             <label htmlFor="source-select">Question source</label>
@@ -339,7 +339,7 @@ function App() {
             </div>
             <label className="directory-search">
               <span>Search</span>
-              <input value={directorySearch} onChange={(event) => setDirectorySearch(event.target.value)} placeholder="e.g. correlation, Quiz 5, 17" />
+              <input value={directorySearch} onChange={(event) => setDirectorySearch(event.target.value)} placeholder="e.g. correlation, Quiz 6, 17" />
             </label>
           </div>
           <div className="directory-list">

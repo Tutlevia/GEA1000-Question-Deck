@@ -35,7 +35,7 @@ for (const question of deck) {
         assert.ok(image.readUInt32BE(16) > 250 && image.readUInt32BE(20) > 200);
       } else assert.ok(block.text.trim());
     }
-    if (question.has_diagram === 'yes') assert.ok(questionFigures[question.id]?.length > 0);
+    if (question.has_diagram === 'yes') assert.ok(blocks.some((block) => block.type === 'figure'));
   });
 }
 
