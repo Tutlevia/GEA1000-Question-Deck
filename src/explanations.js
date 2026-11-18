@@ -291,6 +291,7 @@ export const answerRepairs = {
 };
 
 export function explanationBlocks(question) {
+  if (question.solutionBlocks) return question.solutionBlocks;
   const repaired = explanationRepairs[question.id];
   if (repaired) return repaired.map((block) => typeof block === 'string' ? { type: 'paragraph', text: block } : block);
 

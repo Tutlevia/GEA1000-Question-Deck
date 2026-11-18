@@ -48,7 +48,7 @@ test('recovered numeric answer keys contain values rather than explanatory worki
 });
 
 test('intact explanations preserve their wording when split into paragraphs', () => {
-  for (const question of deck.filter((question) => !explanationRepairs[question.id])) {
+  for (const question of deck.filter((question) => !explanationRepairs[question.id] && !question.solutionBlocks)) {
     const combined = explanationBlocks(question).map((block) => block.text).join(' ');
     const expected = question.explanation.replace(/^\s*[.!?]\s+/, '').replace(/Non-\s+response/g, 'Non-response').replace(/\s+/g, ' ').trim();
     assert.equal(combined, expected);

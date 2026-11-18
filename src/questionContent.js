@@ -206,6 +206,7 @@ export function questionParagraphs(text) {
 }
 
 export function questionBlocks(question) {
+  if (question.contentBlocks) return question.contentBlocks;
   const configured = QUESTION_TABLES[question.id];
   const tables = configured ? (Array.isArray(configured) ? configured : [configured]) : [];
   const blocks = [];
